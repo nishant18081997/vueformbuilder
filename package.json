@@ -1,7 +1,7 @@
 {
   "name": "@er-nishant/vue-form-builder",
   "version": "0.1.0",
-  "description": "Drag-and-drop Form Builder and Form Viewer for Vue 3 + Vuetify 3 with a Neumorphism theme",
+  "description": "Drag-and-drop Form Builder and Form Viewer for Vue 3 + Vuetify 3 with a clean, flat design",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -14,7 +14,6 @@
     "form-builder",
     "form-renderer",
     "drag-and-drop",
-    "neumorphism",
     "dynamic-forms"
   ],
   "files": [
