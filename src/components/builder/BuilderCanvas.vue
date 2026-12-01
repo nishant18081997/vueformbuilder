@@ -1,7 +1,7 @@
 <template>
   <section class="vfb-panel vfb-neu" aria-label="Form canvas" @click="store.select(null)">
     <!-- Page tabs -->
-    <div class="tw:flex tw:items-center tw:gap-2 tw:p-3 tw:flex-wrap" @click.stop>
+    <div class="tw:flex tw:items-center tw:gap-2 tw:px-6 tw:py-3 tw:flex-wrap" @click.stop>
       <div class="vfb-segment tw:max-w-full tw:overflow-x-auto">
         <button
           v-for="(page, i) in store.schema.value.pages"
@@ -42,8 +42,8 @@
       </div>
     </div>
 
-    <div class="vfb-scroll tw:flex-1 tw:px-4 tw:pb-6 tw:pt-2 vfb-form-container" :style="{ '--vfb-primary': appearance.primaryColor, fontFamily: appearance.fontFamily }">
-      <div class="tw:mx-auto" :style="{ maxWidth: appearance.maxWidth ? `${appearance.maxWidth}px` : undefined }">
+    <div class="vfb-scroll tw:flex-1 tw:px-6 tw:pb-8 tw:pt-1 vfb-form-container" :style="{ '--vfb-primary': appearance.primaryColor, fontFamily: appearance.fontFamily }">
+      <div class="vfb-neu tw:mx-auto tw:p-6" :style="{ maxWidth: appearance.maxWidth ? `${appearance.maxWidth}px` : undefined }">
         <div class="tw:mb-5 tw:px-1">
           <input
             v-model="page.title"

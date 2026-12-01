@@ -1,6 +1,6 @@
 # @er-nishant/vue-form-builder
 
-Drag-and-drop **Form Builder** and **Form Viewer** for Vue 3 + Vuetify 3, styled with a Neumorphism theme (light and dark). Design forms visually, preview them, and render them anywhere in your app. Saving is up to you: the components emit the JSON schema and the submitted data.
+Drag-and-drop **Form Builder** and **Form Viewer** for Vue 3 + Vuetify 3, styled with a clean theme (light and dark). Design forms visually, preview them, and render them anywhere in your app. Saving is up to you: the components emit the JSON schema and the submitted data.
 
 - **Builder layout:** Elements and Tree on the left; the form canvas in the middle; Element, Page and Form settings on the right.
 - **Elements:** 29 types, including:
