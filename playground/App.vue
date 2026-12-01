@@ -1,7 +1,7 @@
 <template>
   <v-app :theme="dark ? 'dark' : 'light'" class="pg-app">
     <nav class="pg-nav" :class="{ 'is-dark': dark }">
-      <strong>@er-nishant/vue-form-builder</strong>
+      <strong>@ncvihan/vue-form-builder</strong>
       <div class="pg-tabs">
         <button :class="{ active: view === 'builder' }" @click="view = 'builder'">Builder</button>
         <button :class="{ active: view === 'viewer' }" @click="view = 'viewer'">Viewer (host app)</button>

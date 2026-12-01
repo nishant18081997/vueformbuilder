@@ -1,4 +1,4 @@
-# @er-nishant/vue-form-builder
+# @ncvihan/vue-form-builder
 
 Drag-and-drop **Form Builder** and **Form Viewer** for Vue 3 + Vuetify 3, styled with a clean theme (light and dark). Design forms visually, preview them, and render them anywhere in your app. Saving is up to you: the components emit the JSON schema and the submitted data.
 
@@ -21,7 +21,7 @@ Drag-and-drop **Form Builder** and **Form Viewer** for Vue 3 + Vuetify 3, styled
 ## Install
 
 ```bash
-npm i @er-nishant/vue-form-builder vuetify @mdi/font
+npm i @ncvihan/vue-form-builder vuetify @mdi/font
 ```
 
 ```ts
@@ -30,8 +30,8 @@ import { createApp } from 'vue'
 import { createVuetify } from 'vuetify'
 import 'vuetify/styles'
 import '@mdi/font/css/materialdesignicons.css'
-import '@er-nishant/vue-form-builder/style.css'
-import VueFormBuilder from '@er-nishant/vue-form-builder'
+import '@ncvihan/vue-form-builder/style.css'
+import VueFormBuilder from '@ncvihan/vue-form-builder'
 import App from './App.vue'
 
 createApp(App).use(createVuetify()).use(VueFormBuilder).mount('#app')
@@ -40,7 +40,7 @@ createApp(App).use(createVuetify()).use(VueFormBuilder).mount('#app')
 The plugin registers the `FormBuilder` and `FormViewer` components (also available as `VfbFormBuilder` and `VfbFormViewer`). You can import them individually instead:
 
 ```ts
-import { FormBuilder, FormViewer } from '@er-nishant/vue-form-builder'
+import { FormBuilder, FormViewer } from '@ncvihan/vue-form-builder'
 ```
 
 Tailwind utilities are bundled with a `tw:` prefix and without preflight, so the library doesn't change your app's styles.
@@ -59,7 +59,7 @@ Tailwind utilities are bundled with a `tw:` prefix and without preflight, so the
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { createEmptySchema, type FormSchema, type SchemaIssue } from '@er-nishant/vue-form-builder'
+import { createEmptySchema, type FormSchema, type SchemaIssue } from '@ncvihan/vue-form-builder'
 
 const schema = ref<FormSchema>(createEmptySchema('My form'))
 
@@ -220,7 +220,7 @@ https://dummyjson.com/products/category/{{category}}?select=title
 The same engine runs in Node, so you can validate submissions on the server without trusting the browser:
 
 ```ts
-import { validateForm, pruneHiddenValues } from '@er-nishant/vue-form-builder'
+import { validateForm, pruneHiddenValues } from '@ncvihan/vue-form-builder'
 
 const clean = pruneHiddenValues(schema, body.data)
 const { valid, errors } = validateForm(schema, clean, body.locale) // errors: { 'address.city': '…', 'employers.0.company': '…' }
