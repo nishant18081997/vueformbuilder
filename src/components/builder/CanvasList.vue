@@ -92,7 +92,6 @@ function onAdd(evt: { newIndex: number }) {
 function designItems(el: FormElement): OptionItem[] {
   const o = el.options
   if (!o) return []
-  if (o.mode === 'library') return store.library.value.find((l) => l.id === o.libraryId)?.options || []
   if (o.mode === 'api') return []
   return o.items
 }

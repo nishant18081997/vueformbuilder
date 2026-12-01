@@ -135,7 +135,6 @@ const error = computed(() => (ctx.isErrorVisible(path.value) ? ctx.errors.value[
 const options = useOptions(
   () => props.element,
   () => resolver.value,
-  ctx.library,
   ctx.fetcher,
   () => t
 )
@@ -192,7 +191,6 @@ const RowCell = defineComponent({
     const opts = useOptions(
       () => p.element,
       () => cellResolver.value,
-      ctx.library,
       ctx.fetcher,
       () => t
     )

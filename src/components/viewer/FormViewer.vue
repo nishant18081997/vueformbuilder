@@ -85,7 +85,7 @@
 
 <script setup lang="ts">
 import { computed, provide, reactive, ref, toRef, watch } from 'vue'
-import type { FormSchema, LibraryItem, OptionsFetcher, SubmitPayload } from '../../types'
+import type { FormSchema, OptionsFetcher, SubmitPayload } from '../../types'
 import { buildInitialData, deepClone, normalizeSchema } from '../../core/schema'
 import { createTranslator } from '../../core/i18n'
 import { pruneHiddenValues, validateElements, validateForm, visiblePages, type ErrorMap } from '../../core/form'
@@ -101,7 +101,6 @@ const props = withDefaults(
     locale?: string
     dark?: boolean
     readonly?: boolean
-    library?: LibraryItem[]
     /** Custom fetch for API-driven options (add auth headers, base URL, ...). */
     fetcher?: OptionsFetcher
     /** Block rendering unless the form is published. */
@@ -117,7 +116,7 @@ const props = withDefaults(
     hideActions?: boolean
     embedded?: boolean
   }>(),
-  { excludeHidden: true, library: () => [] }
+  { excludeHidden: true }
 )
 
 const emit = defineEmits<{
@@ -191,7 +190,6 @@ const blockedMessage = computed(() => {
 provide(viewerKey, {
   root: data,
   t: computed(() => t),
-  library: toRef(props, 'library') as any,
   fetcher: props.fetcher,
   errors: allErrors,
   isErrorVisible: (path) => showAllErrors.value || !!touched[path],

@@ -1,4 +1,4 @@
-import type { ApiOptionsSource, LibraryItem, OptionItem, OptionsFetcher, OptionsSource } from '../types'
+import type { ApiOptionsSource, OptionItem, OptionsFetcher, OptionsSource } from '../types'
 import { getByPath } from './schema'
 import type { ValueResolver } from './conditions'
 
@@ -44,11 +44,10 @@ export function mapApiItems(response: unknown, api: ApiOptionsSource): OptionIte
 
 export async function loadOptions(
   source: OptionsSource | undefined,
-  ctx: { resolve: ValueResolver; library?: LibraryItem[]; fetcher?: OptionsFetcher }
+  ctx: { resolve: ValueResolver; fetcher?: OptionsFetcher }
 ): Promise<OptionItem[]> {
   if (!source) return []
   if (source.mode === 'static') return source.items || []
-  if (source.mode === 'library') return ctx.library?.find((l) => l.id === source.libraryId)?.options || []
   if (!source.api?.url) return []
   const { url, ready } = resolveUrl(source.api.url, ctx.resolve)
   if (!ready) return []

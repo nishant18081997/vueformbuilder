@@ -1,5 +1,5 @@
-import { computed, ref, watch, type Ref } from 'vue'
-import type { FormElement, LibraryItem, OptionItem, OptionsFetcher } from '../types'
+import { computed, ref, watch } from 'vue'
+import type { FormElement, OptionItem, OptionsFetcher } from '../types'
 import { apiDependencies, loadOptions } from '../core/options'
 import type { ValueResolver } from '../core/conditions'
 
@@ -7,7 +7,6 @@ import type { ValueResolver } from '../core/conditions'
 export function useOptions(
   element: () => FormElement,
   resolve: () => ValueResolver,
-  library: Ref<LibraryItem[]>,
   fetcher?: OptionsFetcher,
   t?: () => (key: string, fallback: string) => string
 ) {
@@ -21,8 +20,7 @@ export function useOptions(
     const src = el.options
     if (!src) return ''
     const deps = src.mode === 'api' ? apiDependencies(src.api).map((d) => JSON.stringify(resolve()(d))) : []
-    const lib = src.mode === 'library' ? JSON.stringify(library.value.find((l) => l.id === src.libraryId)?.options || []) : ''
-    return JSON.stringify(src) + deps.join('|') + lib
+    return JSON.stringify(src) + deps.join('|')
   })
 
   async function load() {
@@ -35,7 +33,7 @@ export function useOptions(
     loading.value = el.options.mode === 'api'
     error.value = ''
     try {
-      const result = await loadOptions(el.options, { resolve: resolve(), library: library.value, fetcher })
+      const result = await loadOptions(el.options, { resolve: resolve(), fetcher })
       if (id === requestId) items.value = result
     } catch (e) {
       if (id === requestId) {

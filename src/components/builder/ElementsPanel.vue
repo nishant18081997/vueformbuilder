@@ -34,7 +34,7 @@
       </template>
 
       <!-- Tree -->
-      <template v-else-if="active === 'tree'">
+      <template v-else>
         <draggable :list="store.schema.value.pages" item-key="id" handle=".vfb-drag-handle" :animation="150" @end="store.commit()">
           <template #item="{ element: page }">
             <div class="tw:mb-2">
@@ -54,40 +54,6 @@
         </draggable>
       </template>
 
-      <!-- Library -->
-      <template v-else>
-        <p class="vfb-muted tw:text-xs tw:mt-1">Reusable questions, groups and option lists. Drag or click to add.</p>
-        <div class="vfb-section-title">Questions &amp; groups</div>
-        <draggable
-          :list="libraryElements"
-          :group="{ name: 'vfb', pull: 'clone', put: false }"
-          :clone="(item: LibraryItem) => store.cloneLibraryElement(item)"
-          :sort="false"
-          item-key="id"
-          class="tw:flex tw:flex-col tw:gap-2.5"
-        >
-          <template #item="{ element: item }">
-            <div class="vfb-palette-item" @click="store.addLibraryItem(item)">
-              <v-icon :icon="iconFor(item)" size="18" class="vfb-primary-text" />
-              <span class="tw:truncate tw:flex-1">{{ item.name }}</span>
-              <button type="button" class="vfb-btn is-sm is-icon is-danger" aria-label="Delete from library" @click.stop="store.removeLibraryItem(item.id)">
-                <v-icon icon="mdi-close" size="14" />
-              </button>
-            </div>
-          </template>
-        </draggable>
-        <p v-if="!libraryElements.length" class="vfb-muted tw:text-xs">Select an element and use “Save to Library”.</p>
-
-        <div class="vfb-section-title">Option lists</div>
-        <div v-for="item in libraryOptions" :key="item.id" class="vfb-palette-item tw:mb-2.5 tw:cursor-default!">
-          <v-icon icon="mdi-format-list-bulleted" size="18" class="vfb-primary-text" />
-          <span class="tw:truncate tw:flex-1">{{ item.name }} <span class="vfb-muted">({{ item.options?.length || 0 }})</span></span>
-          <button type="button" class="vfb-btn is-sm is-icon is-danger" aria-label="Delete option list" @click="store.removeLibraryItem(item.id)">
-            <v-icon icon="mdi-close" size="14" />
-          </button>
-        </div>
-        <p v-if="!libraryOptions.length" class="vfb-muted tw:text-xs">Save a dropdown’s options as a reusable list from its Options settings.</p>
-      </template>
     </div>
   </aside>
 </template>
@@ -95,16 +61,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import draggable from 'vuedraggable'
-import type { LibraryItem } from '../../types'
-import { elementCategories, elementDefinitions, getDefinition, type ElementDefinition } from '../../core/registry'
+import { elementCategories, elementDefinitions, type ElementDefinition } from '../../core/registry'
 import { useBuilder } from './store'
 import TreeList from './TreeList.vue'
 
 const store = useBuilder()
 const tabs = [
   { id: 'elements', title: 'Elements', icon: 'mdi-shape-plus-outline' },
-  { id: 'tree', title: 'Tree', icon: 'mdi-file-tree' },
-  { id: 'library', title: 'Library', icon: 'mdi-bookshelf' }
+  { id: 'tree', title: 'Tree', icon: 'mdi-file-tree' }
 ] as const
 const active = ref<(typeof tabs)[number]['id']>('elements')
 const search = ref('')
@@ -115,13 +79,6 @@ const categories = computed(() => {
     .map((name) => ({ name, items: elementDefinitions.filter((d) => d.category === name && (!q || d.title.toLowerCase().includes(q))) }))
     .filter((c) => c.items.length)
 })
-
-const libraryElements = computed(() => store.library.value.filter((l) => l.kind === 'element'))
-const libraryOptions = computed(() => store.library.value.filter((l) => l.kind === 'options'))
-
-function iconFor(item: LibraryItem) {
-  return item.element ? getDefinition(item.element.type).icon : 'mdi-bookmark-outline'
-}
 
 function selectPage(id: string) {
   store.currentPageId.value = id

@@ -23,7 +23,6 @@
       <div class="tw:flex tw:gap-2 tw:flex-wrap">
         <button type="button" class="vfb-btn is-sm" @click="addOption"><v-icon icon="mdi-plus" size="14" /> Option</button>
         <button type="button" class="vfb-btn is-sm" @click="openBulk"><v-icon icon="mdi-text-box-edit-outline" size="14" /> Bulk edit</button>
-        <button type="button" class="vfb-btn is-sm" @click="$emit('save-to-library')"><v-icon icon="mdi-bookshelf" size="14" /> Save list</button>
       </div>
       <div v-if="bulkOpen" class="tw:mt-3">
         <textarea v-model="bulkText" class="vfb-code-input" rows="6" placeholder="One per line: label  — or —  value|label" />
@@ -32,7 +31,7 @@
     </template>
 
     <!-- API -->
-    <template v-else-if="options.mode === 'api'">
+    <template v-else>
       <SettingRow label="URL" :hint="urlHint">
         <v-text-field v-bind="field" v-model="api.url" placeholder="https://api.example.com/items" />
       </SettingRow>
@@ -51,21 +50,6 @@
       </button>
       <div v-if="testResult" class="tw:text-xs tw:mt-2" :class="testOk ? 'vfb-muted' : 'vfb-error'">{{ testResult }}</div>
     </template>
-
-    <!-- Library -->
-    <template v-else>
-      <SettingRow label="Option list">
-        <v-select
-          v-bind="field"
-          v-model="options.libraryId"
-          :items="libraryLists"
-          item-title="name"
-          item-value="id"
-          placeholder="Select a Library list"
-          no-data-text="No option lists in the Library yet"
-        />
-      </SettingRow>
-    </template>
   </div>
 </template>
 
@@ -74,19 +58,15 @@ import { computed, ref, watch } from 'vue'
 import draggable from 'vuedraggable'
 import type { ApiOptionsSource, OptionItem, OptionsSource } from '../../../types'
 import { apiDependencies, defaultFetcher, mapApiItems, resolveUrl } from '../../../core/options'
-import { useBuilder } from '../store'
 import SettingRow from './SettingRow.vue'
 import { field } from './fieldProps'
 
 const props = defineProps<{ options: OptionsSource }>()
-defineEmits<{ 'save-to-library': [] }>()
-const store = useBuilder()
 
 const urlHint = 'Use {{fieldName}} placeholders for dependent dropdowns, e.g. https://api.example.com/cities?country={{country}}'
 const modes = [
   { value: 'static', title: 'Static', icon: 'mdi-format-list-bulleted' },
-  { value: 'api', title: 'API', icon: 'mdi-api' },
-  { value: 'library', title: 'Library', icon: 'mdi-bookshelf' }
+  { value: 'api', title: 'API', icon: 'mdi-api' }
 ] as const
 
 watch(
@@ -98,7 +78,6 @@ watch(
 )
 const api = computed<ApiOptionsSource>(() => props.options.api || { url: '' })
 const deps = computed(() => apiDependencies(props.options.api))
-const libraryLists = computed(() => store.library.value.filter((l) => l.kind === 'options'))
 
 function slug(s: string) {
   return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')

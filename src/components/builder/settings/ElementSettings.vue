@@ -45,7 +45,7 @@
       <!-- Options -->
       <v-expansion-panel v-if="def.hasOptions && el.options" value="options" title="Options">
         <v-expansion-panel-text>
-          <OptionsEditor :options="el.options" @save-to-library="optionsDialog = true" />
+          <OptionsEditor :options="el.options" />
         </v-expansion-panel-text>
       </v-expansion-panel>
 
@@ -118,14 +118,10 @@
       </v-expansion-panel>
     </v-expansion-panels>
 
-    <div class="tw:grid tw:grid-cols-3 tw:gap-2 tw:mt-4">
+    <div class="tw:grid tw:grid-cols-2 tw:gap-2 tw:mt-4">
       <button type="button" class="vfb-btn is-sm" @click="store.duplicateElement(el.id)"><v-icon icon="mdi-content-copy" size="14" /> Copy</button>
-      <button type="button" class="vfb-btn is-sm" @click="libraryDialog = true"><v-icon icon="mdi-bookshelf" size="14" /> Library</button>
       <button type="button" class="vfb-btn is-sm is-danger" @click="store.removeElement(el.id)"><v-icon icon="mdi-trash-can-outline" size="14" /> Delete</button>
     </div>
-
-    <PromptDialog v-model="libraryDialog" title="Save to Library" :initial="el.label" placeholder="Library item name" @confirm="store.saveToLibrary(el.id, $event)" />
-    <PromptDialog v-model="optionsDialog" title="Save option list to Library" :initial="`${el.label} options`" placeholder="List name" @confirm="saveOptions" />
   </div>
 </template>
 
@@ -135,7 +131,6 @@ import type { FormElement } from '../../../types'
 import { getDefinition } from '../../../core/registry'
 import { useBuilder } from '../store'
 import ColorField from '../../fields/ColorField.vue'
-import PromptDialog from '../dialogs/PromptDialog.vue'
 import SettingRow from './SettingRow.vue'
 import ConditionEditor from './ConditionEditor.vue'
 import OptionsEditor from './OptionsEditor.vue'
@@ -166,30 +161,16 @@ const ap = computed(() => el.value.appearance || (el.value.appearance = {}))
 const conditions = computed(() => el.value.conditions!)
 
 const open = ref(['general'])
-const libraryDialog = ref(false)
-const optionsDialog = ref(false)
 
 const noDefault = ['file', 'signature', 'color']
 const hasPlaceholder = computed(() => ['text', 'textarea', 'number', 'email', 'phone', 'url', 'password', 'select', 'multiselect', 'autocomplete', 'file', 'signature'].includes(el.value.type))
 const isMulti = computed(() => ['multiselect', 'checkboxgroup'].includes(el.value.type) || (el.value.type === 'autocomplete' && !!el.value.props?.multiple))
 const dateType = computed(() => ({ date: 'date', time: 'time', datetime: 'datetime-local' } as Record<string, string>)[el.value.type] || 'text')
-const staticItems = computed(() =>
-  el.value.options?.mode === 'library'
-    ? store.library.value.find((l) => l.id === el.value.options?.libraryId)?.options || []
-    : el.value.options?.items || []
-)
+const staticItems = computed(() => el.value.options?.items || [])
 const maskPresets = ['(###) ###-####', '+## ##### #####', '####-####-####-####', '##/##/####', 'AA-####', '*****-*****']
 const customPlaceholder = "// return true or an error message\nif (value && value.length < 3) return 'Too short'\nreturn true"
 
 function sanitize(name: string) {
   return name.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '')
-}
-
-function saveOptions(name: string) {
-  const item = store.saveOptionsToLibrary(el.value.id, name)
-  if (item && el.value.options) {
-    el.value.options.mode = 'library'
-    el.value.options.libraryId = item.id
-  }
 }
 </script>

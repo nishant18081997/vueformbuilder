@@ -24,7 +24,7 @@
             </button>
             <button type="button" class="vfb-btn is-icon" title="JSON" @click="dialogs.json = true"><v-icon icon="mdi-code-json" size="18" /></button>
             <button type="button" class="vfb-btn is-icon" title="Translations" @click="dialogs.translations = true"><v-icon icon="mdi-translate" size="18" /></button>
-            <button v-if="aiGenerate" type="button" class="vfb-btn is-icon" title="Generate with AI" @click="dialogs.ai = true"><v-icon icon="mdi-creation" size="18" /></button>
+            <button v-if="ai" type="button" class="vfb-btn is-icon" title="Generate with AI" @click="dialogs.ai = true"><v-icon icon="mdi-creation" size="18" /></button>
           </template>
 
           <div class="vfb-segment">
@@ -77,7 +77,6 @@
                 :schema="store.schema.value"
                 :locale="previewLocale"
                 :dark="isDark"
-                :library="libraryItems"
                 :fetcher="fetcher"
                 embedded
                 @submit="onPreviewSubmit"
@@ -100,7 +99,7 @@
       <JsonDialog v-model="dialogs.json" />
       <IssuesDialog v-model="dialogs.issues" />
       <TranslationsDialog v-model="dialogs.translations" />
-      <AiDialog v-if="aiGenerate" v-model="dialogs.ai" :generate="aiGenerate" @workflow="emit('ai-workflow', $event)" />
+      <AiDialog v-if="ai" v-model="dialogs.ai" :generate="aiGenerate" :config="aiConfig" :storage-key="aiStorageKey" />
       <v-snackbar v-model="toast.show" :timeout="2200" location="bottom right" :color="toast.color">{{ toast.text }}</v-snackbar>
     </div>
   </v-theme-provider>
@@ -108,7 +107,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, provide, reactive, ref, watch } from 'vue'
-import type { AiGenerateFn, FormSchema, LibraryItem, OptionsFetcher, SchemaIssue, SubmitPayload, WorkflowDefinition } from '../../types'
+import type { AiConfig, AiGenerateFn, FormSchema, OptionsFetcher, SchemaIssue, SubmitPayload, WorkflowDefinition } from '../../types'
 import { createEmptySchema, deepClone } from '../../core/schema'
 import FormViewer from '../viewer/FormViewer.vue'
 import ElementsPanel from './ElementsPanel.vue'
@@ -124,13 +123,15 @@ const props = withDefaults(
   defineProps<{
     /** The form schema (v-model). */
     modelValue?: FormSchema | Partial<FormSchema> | null
-    /** Reusable Library items (v-model:library). When omitted, the library is kept in localStorage. */
-    library?: LibraryItem[]
-    /** localStorage key used when `library` is not bound. Set to '' to disable. */
-    libraryStorageKey?: string
     /** Deployed BPMN processes selectable for "Start workflow on submit". */
     workflows?: WorkflowDefinition[]
-    /** Enables the AI button. Return a generated schema (and optional workflow). */
+    /** Show the "Generate with AI" button. */
+    ai?: boolean
+    /** Initial AI connection settings (API URL, model, key). Users can change them in the AI dialog. */
+    aiConfig?: Partial<AiConfig>
+    /** localStorage key for the AI settings the user enters. Set to '' to disable persistence. */
+    aiStorageKey?: string
+    /** Custom generator (e.g. your own backend proxy). Replaces the built-in OpenAI-compatible client. */
     aiGenerate?: AiGenerateFn
     /** Dark theme (v-model:dark). */
     dark?: boolean
@@ -142,46 +143,19 @@ const props = withDefaults(
     fetcher?: OptionsFetcher
     saveLabel?: string
   }>(),
-  { libraryStorageKey: 'vfb-library', workflows: () => [], dark: undefined, height: '100vh', saveLabel: 'Save' }
+  { ai: true, aiStorageKey: 'vfb-ai-config', workflows: () => [], dark: undefined, height: '100vh', saveLabel: 'Save' }
 )
 
 const emit = defineEmits<{
   'update:modelValue': [schema: FormSchema]
-  'update:library': [library: LibraryItem[]]
   'update:dark': [dark: boolean]
   save: [schema: FormSchema, issues: SchemaIssue[]]
   'preview-submit': [payload: SubmitPayload]
-  'ai-workflow': [workflow: unknown]
 }>()
-
-// ---------- library (controlled or localStorage) ----------
-function readStoredLibrary(): LibraryItem[] {
-  if (!props.libraryStorageKey || typeof localStorage === 'undefined') return []
-  try {
-    return JSON.parse(localStorage.getItem(props.libraryStorageKey) || '[]')
-  } catch {
-    return []
-  }
-}
-const libraryItems = ref<LibraryItem[]>(props.library ? deepClone(props.library) : readStoredLibrary())
-watch(
-  () => props.library,
-  (l) => l && JSON.stringify(l) !== JSON.stringify(libraryItems.value) && (libraryItems.value = deepClone(l)),
-  { deep: true }
-)
-watch(
-  libraryItems,
-  (l) => {
-    emit('update:library', deepClone(l))
-    if (!props.library && props.libraryStorageKey && typeof localStorage !== 'undefined')
-      localStorage.setItem(props.libraryStorageKey, JSON.stringify(l))
-  },
-  { deep: true }
-)
 
 // ---------- store ----------
 const workflowsRef = computed(() => props.workflows)
-const store = createBuilderStore((props.modelValue as FormSchema) || createEmptySchema(), libraryItems, workflowsRef)
+const store = createBuilderStore((props.modelValue as FormSchema) || createEmptySchema(), workflowsRef)
 provide(builderKey, store)
 
 // ---------- theme ----------

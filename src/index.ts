@@ -28,6 +28,7 @@ export { inspectSchema } from './core/inspect'
 export { applyMask, isMaskComplete } from './core/mask'
 export { translatableEntries, createTranslator } from './core/i18n'
 export type { TranslatableEntry } from './core/i18n'
+export { aiProviders, defaultAiConfig, listAiModels, createAiGenerator, sanitizeAiElements, AI_SYSTEM_PROMPT } from './core/ai'
 export { loadOptions, mapApiItems, resolveUrl, apiDependencies, defaultFetcher } from './core/options'
 
 /** Registers <FormBuilder> and <FormViewer> globally (also as <VfbFormBuilder>/<VfbFormViewer>). */

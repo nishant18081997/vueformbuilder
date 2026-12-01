@@ -1,4 +1,4 @@
-import type { FormElement, FormSchema, LibraryItem, WorkflowDefinition, AiGenerateFn } from '../src'
+import type { FormElement, FormSchema, WorkflowDefinition } from '../src'
 import { createEmptySchema, normalizeSchema } from '../src'
 
 let n = 0
@@ -134,37 +134,3 @@ export const sampleWorkflows: WorkflowDefinition[] = [
   { key: 'support-ticket', name: 'Support ticket triage' },
   { key: 'expense-approval', name: 'Expense approval' }
 ]
-
-export const sampleLibrary: LibraryItem[] = [
-  {
-    id: 'lib_countries',
-    name: 'Countries',
-    kind: 'options',
-    options: opts('India', 'United States', 'Germany', 'Japan', 'Brazil').items
-  },
-  {
-    id: 'lib_address',
-    name: 'Address block',
-    kind: 'element',
-    element: f('group', 'address_group', 'Address', {
-      children: [f('text', 'street', 'Street'), f('text', 'city', 'City', { columns: 6 }), f('text', 'zip', 'ZIP', { columns: 6 })]
-    })
-  }
-]
-
-/** A fake AI generator for the demo — plug in your own LLM call in production. */
-export const mockAi: AiGenerateFn = async (prompt, { withWorkflow }) => {
-  await new Promise((r) => setTimeout(r, 700))
-  const words = prompt.toLowerCase()
-  const elements: FormElement[] = [f('text', 'full_name', 'Full name', { validation: { required: true } }), f('email', 'email', 'Email', { validation: { required: true } })]
-  if (words.includes('phone')) elements.push(f('phone', 'phone', 'Phone'))
-  if (words.includes('date') || words.includes('booking')) elements.push(f('date', 'date', 'Preferred date'))
-  if (words.includes('rating') || words.includes('feedback')) elements.push(f('rating', 'rating', 'Rating', { props: { length: 5 } }))
-  if (words.includes('file') || words.includes('cv') || words.includes('upload')) elements.push(f('file', 'attachment', 'Attachment'))
-  if (words.includes('sign')) elements.push(f('signature', 'signature', 'Signature'))
-  elements.push(f('textarea', 'comments', 'Comments'))
-  return {
-    schema: { title: prompt.slice(0, 60), pages: [{ id: id(), title: 'Generated', elements }] },
-    workflow: withWorkflow ? { key: 'generated-process', steps: ['Submit', 'Review', 'Approve'] } : undefined
-  }
-}

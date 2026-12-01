@@ -39,8 +39,6 @@ export function inspectSchema(schema: FormSchema): SchemaIssue[] {
       if (!o || (o.mode === 'static' && !o.items.length))
         issues.push({ level: 'warning', message: `"${el.label}" has no options`, elementId: el.id })
       if (o?.mode === 'api' && !o.api?.url) issues.push({ level: 'error', message: `"${el.label}" uses API options but has no URL`, elementId: el.id })
-      if (o?.mode === 'library' && !o.libraryId)
-        issues.push({ level: 'error', message: `"${el.label}" uses a Library option list but none is selected`, elementId: el.id })
     }
     const v = el.validation || {}
     if (v.min != null && v.max != null && v.min > v.max) issues.push({ level: 'error', message: `"${el.label}": min is greater than max`, elementId: el.id })

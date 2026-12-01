@@ -55,7 +55,6 @@ function optionsFor(path: string): OptionItem[] {
       { label: 'Unchecked / Off', value: false }
     ]
   if (el.options?.mode === 'static') return el.options.items
-  if (el.options?.mode === 'library') return store.library.value.find((l) => l.id === el.options?.libraryId)?.options || []
   return []
 }
 

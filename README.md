@@ -2,7 +2,7 @@
 
 Drag-and-drop **Form Builder** and **Form Viewer** for Vue 3 + Vuetify 3, styled with a Neumorphism theme (light and dark). Design forms visually, preview them, and render them anywhere in your app. Saving is up to you: the components emit the JSON schema and the submitted data.
 
-- **Builder layout:** Elements, Tree and Library on the left; the form canvas in the middle; Element, Page and Form settings on the right.
+- **Builder layout:** Elements and Tree on the left; the form canvas in the middle; Element, Page and Form settings on the right.
 - **Elements:** 29 types, including:
   - text, number, email, phone and URL inputs
   - dropdowns, multi-select and autocomplete
@@ -13,10 +13,10 @@ Drag-and-drop **Form Builder** and **Form Viewer** for Vue 3 + Vuetify 3, styled
   - groups, subforms and repeating tables
 - **Conditional logic:** show or hide pages and fields, and enable or disable inputs.
 - **Validation:** required, min/max, length, regex patterns, input masks and custom scripts.
-- **Dynamic options:** load options from an API, chain dependent dropdowns, and reuse Library option lists.
+- **Dynamic options:** load options from an API, and chain dependent dropdowns.
 - **Editing tools:** undo/redo, schema issue inspector, JSON edit/import/export, translations and live preview on different device sizes.
 - **Publishing:** publish/draft status, guest access, embed snippets and an option to start a workflow on submit.
-- **AI hook:** plug in your own generator to create forms from a description.
+- **AI form generation:** describe a form and generate it with any OpenAI-compatible API. Users pick the provider, model and API key in the AI dialog.
 
 ## Install
 
@@ -51,7 +51,6 @@ Tailwind utilities are bundled with a `tw:` prefix and without preflight, so the
 <template>
   <FormBuilder
     v-model="schema"
-    v-model:library="library"
     :workflows="[{ key: 'hiring', name: 'Hiring process' }]"
     height="100vh"
     @save="onSave"
@@ -60,10 +59,9 @@ Tailwind utilities are bundled with a `tw:` prefix and without preflight, so the
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { createEmptySchema, type FormSchema, type LibraryItem, type SchemaIssue } from '@er-nishant/vue-form-builder'
+import { createEmptySchema, type FormSchema, type SchemaIssue } from '@er-nishant/vue-form-builder'
 
 const schema = ref<FormSchema>(createEmptySchema('My form'))
-const library = ref<LibraryItem[]>([])
 
 async function onSave(schema: FormSchema, issues: SchemaIssue[]) {
   await fetch('/api/forms', { method: 'POST', body: JSON.stringify(schema) })
@@ -74,10 +72,11 @@ async function onSave(schema: FormSchema, issues: SchemaIssue[]) {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `modelValue` | `FormSchema` | empty form | The form schema (`v-model`). |
-| `library` | `LibraryItem[]` | – | Reusable questions, groups and option lists (`v-model:library`). If omitted, the library is stored in `localStorage`. |
-| `libraryStorageKey` | `string` | `'vfb-library'` | `localStorage` key used when `library` isn't bound. |
 | `workflows` | `WorkflowDefinition[]` | `[]` | Processes offered under **Start workflow on submit**. |
-| `aiGenerate` | `AiGenerateFn` | – | Turns on the AI button. Takes `(prompt, { withWorkflow })` and returns `{ schema, workflow? }`. |
+| `ai` | `boolean` | `true` | Shows the **Generate with AI** button. |
+| `aiConfig` | `Partial<AiConfig>` | OpenAI preset | Initial AI settings: `{ provider, baseUrl, model, apiKey, rememberKey }`. Users can change them in the dialog. |
+| `aiStorageKey` | `string` | `'vfb-ai-config'` | `localStorage` key for the user's AI settings. Set to `''` to turn persistence off. |
+| `aiGenerate` | `AiGenerateFn` | – | Optional custom generator, e.g. your own backend proxy. Takes `(prompt)` and returns `{ schema }`. When set, the dialog hides the connection settings. |
 | `dark` | `boolean` | `false` | Dark theme (`v-model:dark`). |
 | `height` | `string` | `'100vh'` | Height of the builder. |
 | `embedBaseUrl` | `string` | – | Base URL used to build the iframe embed snippet. |
@@ -86,11 +85,9 @@ async function onSave(schema: FormSchema, issues: SchemaIssue[]) {
 
 **Events:**
 - `update:modelValue`
-- `update:library`
 - `update:dark`
 - `save(schema, issues)`
 - `preview-submit(payload)`
-- `ai-workflow(workflow)`
 
 **Exposed methods:** `getSchema()`, `setSchema(schema)`, `save()`, `store`.
 
@@ -99,6 +96,24 @@ async function onSave(schema: FormSchema, issues: SchemaIssue[]) {
 - Redo: `Ctrl/Cmd+Shift+Z` or `Ctrl+Y`
 - Delete the selected element: `Delete`
 - Deselect: `Esc`
+
+### AI form generation
+
+The AI dialog has an **AI settings** section where the user chooses:
+- **Provider:** OpenAI, Google Gemini, Groq, OpenRouter, Ollama (local) or any custom OpenAI-compatible URL.
+- **Model:** pick from the list, type one, or load the provider's models with the refresh button.
+- **API key:** paste it, or follow **Create an API key** to the provider's key page.
+
+The builder calls `{baseUrl}/chat/completions` directly from the browser. The API key is kept in `localStorage` only when **Remember key on this device** is checked; otherwise it lasts for the browser session. In production, use a restricted key or pass `aiGenerate` to call the model through your backend:
+
+```ts
+const aiGenerate: AiGenerateFn = async (prompt) => {
+  const res = await fetch('/api/generate-form', { method: 'POST', body: JSON.stringify({ prompt }) })
+  return { schema: await res.json() } // { title, pages: [...] }
+}
+```
+
+The helpers `aiProviders`, `createAiGenerator(config)`, `listAiModels(config)`, `sanitizeAiElements(raw)` and `AI_SYSTEM_PROMPT` are exported for server-side use. For Ollama, set `OLLAMA_ORIGINS` so the browser can reach it.
 
 ## Form Viewer
 
@@ -118,7 +133,6 @@ async function onSave(schema: FormSchema, issues: SchemaIssue[]) {
 | `modelValue` | `object` | – | The form data (`v-model`). |
 | `locale` | `string` | the form's default | Language to display. |
 | `dark`, `readonly` | `boolean` | `false` | Theme and read-only mode. |
-| `library` | `LibraryItem[]` | – | Needed when option lists come from the Library. |
 | `fetcher` | `OptionsFetcher` | `fetch` | HTTP client for API options. |
 | `requirePublished` | `boolean` | `false` | Show a notice instead of the form when it isn't published. |
 | `isGuest` | `boolean` | `false` | Block the form when the user is a guest and guest access is off. |
@@ -168,7 +182,7 @@ interface FormElement {
   readonly?: boolean
   validation?: { required, min, max, minLength, maxLength, pattern, patternMessage, mask, custom, requiredMessage }
   conditions?: { visible?: ConditionGroup; enabled?: ConditionGroup }
-  options?: { mode: 'static' | 'api' | 'library'; items; api?; libraryId? }
+  options?: { mode: 'static' | 'api'; items; api? }
   appearance?: { labelColor, textColor, backgroundColor, fontSize, hideLabel, cssClass }
   props?: Record<string, any> // type-specific properties (rows, max stars, accept, …)
   children?: FormElement[]    // group / subform / repeater

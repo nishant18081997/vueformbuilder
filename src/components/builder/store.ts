@@ -1,5 +1,5 @@
 import { computed, inject, ref, type InjectionKey, type Ref } from 'vue'
-import type { ElementType, FormElement, FormPage, FormSchema, LibraryItem, WorkflowDefinition } from '../../types'
+import type { ElementType, FormElement, FormPage, FormSchema, WorkflowDefinition } from '../../types'
 import { allElements, cloneElement, createElement, createPage, deepClone, findElement, normalizeSchema, uid } from '../../core/schema'
 import { createHistory } from '../../core/history'
 import { getDefinition } from '../../core/registry'
@@ -11,7 +11,7 @@ export interface FieldRef {
   element: FormElement
 }
 
-export function createBuilderStore(initial: FormSchema, library: Ref<LibraryItem[]>, workflows: Readonly<Ref<WorkflowDefinition[]>>) {
+export function createBuilderStore(initial: FormSchema, workflows: Readonly<Ref<WorkflowDefinition[]>>) {
   const schema = ref<FormSchema>(normalizeSchema(initial))
   const selectedId = ref<string | null>(null)
   const currentPageId = ref<string>(schema.value.pages[0].id)
@@ -82,15 +82,6 @@ export function createBuilderStore(initial: FormSchema, library: Ref<LibraryItem
     selectedId.value = el.id
     commit()
     return el
-  }
-
-  function addLibraryItem(item: LibraryItem) {
-    if (!item.element) return
-    const el = cloneElement(item.element, schema.value)
-    const { list, index } = insertTarget()
-    list.splice(index, 0, el)
-    selectedId.value = el.id
-    commit()
   }
 
   function removeElement(id: string) {
@@ -168,26 +159,6 @@ export function createBuilderStore(initial: FormSchema, library: Ref<LibraryItem
     commit()
   }
 
-  function saveToLibrary(id: string, name: string) {
-    const found = findElement(schema.value, id)
-    if (!found) return null
-    const item: LibraryItem = { id: uid('lib'), name, kind: 'element', element: deepClone(found.element) }
-    library.value = [...library.value, item]
-    return item
-  }
-
-  function saveOptionsToLibrary(id: string, name: string) {
-    const found = findElement(schema.value, id)
-    if (!found?.element.options) return null
-    const item: LibraryItem = { id: uid('lib'), name, kind: 'options', options: deepClone(found.element.options.items) }
-    library.value = [...library.value, item]
-    return item
-  }
-
-  function removeLibraryItem(id: string) {
-    library.value = library.value.filter((l) => l.id !== id)
-  }
-
   return {
     schema,
     selectedId,
@@ -196,7 +167,6 @@ export function createBuilderStore(initial: FormSchema, library: Ref<LibraryItem
     currentPage,
     issues,
     fieldRefs,
-    library,
     workflows,
     canUndo: history.canUndo,
     canRedo: history.canRedo,
@@ -206,7 +176,6 @@ export function createBuilderStore(initial: FormSchema, library: Ref<LibraryItem
     undo,
     redo,
     addElement,
-    addLibraryItem,
     removeElement,
     duplicateElement,
     moveElement,
@@ -215,11 +184,7 @@ export function createBuilderStore(initial: FormSchema, library: Ref<LibraryItem
     removePage,
     movePage,
     duplicatePage,
-    saveToLibrary,
-    saveOptionsToLibrary,
-    removeLibraryItem,
-    createElement: (type: ElementType) => createElement(type, schema.value),
-    cloneLibraryElement: (item: LibraryItem) => (item.element ? cloneElement(item.element, schema.value) : null)
+    createElement: (type: ElementType) => createElement(type, schema.value)
   }
 }
 

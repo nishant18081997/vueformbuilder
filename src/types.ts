@@ -89,10 +89,9 @@ export interface ApiOptionsSource {
 }
 
 export interface OptionsSource {
-  mode: 'static' | 'api' | 'library'
+  mode: 'static' | 'api'
   items: OptionItem[]
   api?: ApiOptionsSource
-  libraryId?: string
 }
 
 export interface ElementAppearance {
@@ -169,15 +168,6 @@ export interface FormSchema {
   updatedAt?: string
 }
 
-export interface LibraryItem {
-  id: string
-  name: string
-  kind: 'element' | 'options'
-  description?: string
-  element?: FormElement
-  options?: OptionItem[]
-}
-
 export interface WorkflowDefinition {
   key: string
   name: string
@@ -192,10 +182,29 @@ export interface SchemaIssue {
 
 export interface AiGenerateResult {
   schema: Partial<FormSchema> & { pages: FormPage[] }
-  workflow?: unknown
 }
 
-export type AiGenerateFn = (prompt: string, options: { withWorkflow: boolean }) => Promise<AiGenerateResult>
+export type AiGenerateFn = (prompt: string) => Promise<AiGenerateResult>
+
+/** Connection settings for the built-in OpenAI-compatible form generator. */
+export interface AiConfig {
+  provider: string
+  baseUrl: string
+  model: string
+  apiKey: string
+  /** Persist the API key in localStorage (otherwise it is kept only for the session). */
+  rememberKey: boolean
+}
+
+export interface AiProviderPreset {
+  id: string
+  name: string
+  baseUrl: string
+  models: string[]
+  /** Where users can create an API key. */
+  keyUrl?: string
+  keyOptional?: boolean
+}
 
 export type OptionsFetcher = (
   request: { url: string; method: 'GET' | 'POST'; headers?: Record<string, string>; body?: unknown }

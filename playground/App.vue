@@ -17,14 +17,11 @@
     <FormBuilder
       v-if="view === 'builder'"
       v-model="schema"
-      v-model:library="library"
       v-model:dark="dark"
       :workflows="sampleWorkflows"
-      :ai-generate="mockAi"
       embed-base-url="https://forms.example.com/embed"
       height="calc(100vh - 52px)"
       @save="onSave"
-      @ai-workflow="(w: unknown) => console.info('AI workflow', w)"
     />
 
     <div v-else class="pg-viewer">
@@ -33,7 +30,6 @@
         :schema="saved || schema"
         :dark="dark"
         :locale="locale"
-        :library="library"
         :submit-handler="fakeSubmit"
         @submit="(p) => submissions.unshift(p)"
         @start-workflow="(w) => console.info('start workflow', w)"
@@ -58,18 +54,17 @@ const pretty = (v: unknown) =>
   JSON.stringify(v, (_k, x) => (typeof x === 'string' && x.startsWith('data:') && x.length > 80 ? `${x.slice(0, 60)}… (${x.length} chars)` : x), 2)
 
 import { ref, watch } from 'vue'
-import type { FormSchema, LibraryItem, SchemaIssue, SubmitPayload } from '../src'
+import type { FormSchema, SchemaIssue, SubmitPayload } from '../src'
 import { createEmptySchema, FormBuilder, FormViewer } from '../src'
-import { devSchema, mockAi, sampleLibrary, sampleWorkflows, simpleSchema } from './samples'
+import { devSchema, sampleWorkflows, simpleSchema } from './samples'
 
 const STORE = 'vfb-playground'
-const stored = JSON.parse(localStorage.getItem(STORE) || 'null') as { schema: FormSchema; library: LibraryItem[] } | null
+const stored = JSON.parse(localStorage.getItem(STORE) || 'null') as { schema: FormSchema } | null
 
 const view = ref<'builder' | 'viewer'>('builder')
 const sample = ref<'simple' | 'dev' | 'blank' | ''>(stored ? '' : 'dev')
 const schema = ref<FormSchema>(stored?.schema || devSchema())
 const saved = ref<FormSchema | null>(stored?.schema || null)
-const library = ref<LibraryItem[]>(stored?.library || sampleLibrary)
 const dark = ref(false)
 const locale = ref('en')
 const data = ref<Record<string, any>>({})
@@ -77,7 +72,6 @@ const submissions = ref<SubmitPayload[]>([])
 const console = window.console
 
 watch(dark, (d) => document.documentElement.classList.toggle('dark', d), { immediate: true })
-watch(library, (l) => localStorage.setItem(STORE, JSON.stringify({ schema: saved.value || schema.value, library: l })), { deep: true })
 
 function loadSample(name: 'simple' | 'dev' | 'blank') {
   sample.value = name
@@ -88,7 +82,7 @@ function loadSample(name: 'simple' | 'dev' | 'blank') {
 
 function onSave(s: FormSchema, issues: SchemaIssue[]) {
   saved.value = s
-  localStorage.setItem(STORE, JSON.stringify({ schema: s, library: library.value }))
+  localStorage.setItem(STORE, JSON.stringify({ schema: s }))
   console.info('saved', s, issues)
 }
 
