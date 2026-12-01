@@ -25,16 +25,6 @@
       </v-expansion-panel-text>
     </v-expansion-panel>
 
-    <v-expansion-panel value="workflow" title="Workflow">
-      <v-expansion-panel-text>
-        <v-switch v-model="s.startWorkflowOnSubmit" label="Start workflow on submit" inset hide-details density="compact" :color="primary" />
-        <SettingRow v-if="s.startWorkflowOnSubmit" label="BPMN process" hint="Deployed process started with the submitted data.">
-          <v-select v-if="workflows.length" v-bind="field" v-model="s.workflowProcessKey" :items="workflows" item-title="name" item-value="key" />
-          <v-text-field v-else v-bind="field" v-model="s.workflowProcessKey" placeholder="process-key" />
-        </SettingRow>
-      </v-expansion-panel-text>
-    </v-expansion-panel>
-
     <v-expansion-panel value="appearance" title="Appearance">
       <v-expansion-panel-text>
         <SettingRow label="Primary colour"><ColorField v-model="ap.primaryColor" /></SettingRow>
@@ -72,7 +62,6 @@ const schema = computed(() => store.schema.value)
 const s = computed(() => store.schema.value.settings)
 const ap = computed(() => s.value.appearance)
 const primary = computed(() => ap.value.primaryColor)
-const workflows = computed(() => store.workflows.value)
 const open = ref(['general'])
 const fonts = ['Inter, system-ui, sans-serif', 'Roboto, sans-serif', 'Poppins, sans-serif', 'Georgia, serif', 'system-ui, sans-serif']
 
