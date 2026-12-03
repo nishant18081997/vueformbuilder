@@ -238,12 +238,18 @@ npm run typecheck
 npm run build      # outputs dist/ (ESM + CJS + CSS + d.ts)
 ```
 
-## Publish to npm
+## Support and contact
 
-```bash
-npm login
-npm publish --access public   # runs tests and the build first (prepublishOnly)
-```
+I build and maintain this library on my own, so your feedback and help are very welcome. Feel free to email me directly about:
+
+- **Integration issues:** any problem or question about using the library in your app.
+- **Bugs:** anything that doesn't work as expected.
+- **Upgrades and feature requests:** new field types, new settings or any other change.
+- **Collaboration:** if you'd like to fix bugs or add features, I'd be happy to add you as a collaborator.
+
+**Nishant Choudhary** · [ncvihan1@gmail.com](mailto:ncvihan1@gmail.com)
+
+You can also [open an issue on GitHub](https://github.com/nishant18081997/vueformbuilder/issues).
 
 ## License
 

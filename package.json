@@ -1,16 +1,18 @@
 {
   "name": "@ncvihan/vue-form-builder",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Drag-and-drop Form Builder and Form Viewer for Vue 3 + Vuetify 3 with a clean, flat design",
   "type": "module",
   "license": "MIT",
+  "author": "Nishant Choudhary <ncvihan1@gmail.com>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nishant18081997/vueformbuilder.git"
   },
   "homepage": "https://github.com/nishant18081997/vueformbuilder#readme",
   "bugs": {
-    "url": "https://github.com/nishant18081997/vueformbuilder/issues"
+    "url": "https://github.com/nishant18081997/vueformbuilder/issues",
+    "email": "ncvihan1@gmail.com"
   },
   "keywords": [
     "vue",
