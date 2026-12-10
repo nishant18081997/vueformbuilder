@@ -16,11 +16,17 @@
   },
   "keywords": [
     "vue",
+    "vue3",
     "vuetify",
+    "vuetify3",
     "form-builder",
     "form-renderer",
+    "form-generator",
     "drag-and-drop",
-    "dynamic-forms"
+    "dynamic-forms",
+    "json-schema",
+    "ai-forms",
+    "workflow"
   ],
   "files": [
     "dist"

@@ -1,5 +1,9 @@
 # @ncvihan/vue-form-builder
 
+[![npm version](https://img.shields.io/npm/v/@ncvihan/vue-form-builder)](https://www.npmjs.com/package/@ncvihan/vue-form-builder)
+[![npm downloads](https://img.shields.io/npm/dm/@ncvihan/vue-form-builder)](https://www.npmjs.com/package/@ncvihan/vue-form-builder)
+[![license](https://img.shields.io/npm/l/@ncvihan/vue-form-builder)](https://github.com/nishant18081997/vueformbuilder#license)
+
 Drag-and-drop **Form Builder** and **Form Viewer** for Vue 3 + Vuetify 3, styled with a clean theme (light and dark). Design forms visually, preview them, and render them anywhere in your app. Saving is up to you: the components emit the JSON schema and the submitted data.
 
 - **Builder layout:** Elements and Tree on the left; the form canvas in the middle; Element, Page and Form settings on the right.
